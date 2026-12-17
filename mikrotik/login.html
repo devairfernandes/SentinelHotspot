@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="pragma" content="no-cache" />
+  <meta http-equiv="expires" content="-1" />
+  <title>Redirecionando para o Wi-Fi...</title>
+</head>
+<body>
+  <form name="redirect" action="https://wifi.sentineldns.net/portal" method="get">
+    <input type="hidden" name="mac" value="$(mac)" />
+    <input type="hidden" name="ip" value="$(ip)" />
+    <input type="hidden" name="nasid" value="$(identity)" />
+    <input type="hidden" name="link-login-only" value="$(link-login-only)" />
+    <input type="hidden" name="error" value="$(error)" />
+  </form>
+  <script type="text/javascript">
+    document.redirect.submit();
+  </script>
+  <noscript>
+    <p>Clique abaixo para acessar o portal Wi-Fi:</p>
+    <button type="button" onclick="document.redirect.submit()">Continuar</button>
+  </noscript>
+</body>
+</html>

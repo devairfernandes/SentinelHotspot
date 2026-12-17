@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin - Revenda Multi-Tenant</title>
+  <link rel="icon" type="image/png" href="/imagens/logo.png" />
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body class="admin-body">
+  <div class="admin-orb-1"></div>
+  <div class="admin-orb-2"></div>
+
+  <div class="admin-header-wrap">
+    <nav class="admin-nav">
+      <div class="admin-brand">
+        <div class="admin-brand-dot">S</div>
+        <h1>Super Admin — Gestão de Clientes (Revenda)</h1>
+      </div>
+      <div class="admin-nav-actions">
+        <a href="/admin" class="btn btn-secondary">Painel Principal</a>
+        <a href="/superadmin" class="btn btn-primary" style="width: auto; padding: 9px 16px; font-size: 13px;">Clientes</a>
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Alternar tema">☀️</button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="admin-container">
+    <% if (saved) { %>
+      <div class="alert alert-success">Ação concluída com sucesso (<%= saved %>).</div>
+    <% } %>
+
+    <% if (rbResult) { %>
+      <section class="panel" style="border: 1.5px solid #06b6d4;">
+        <div class="panel-header">
+          <h2>Script Pronto da RB — <%= rbTenantName %> (VPN: <code><%= rbResult.vpnIp %></code>)</h2>
+          <button type="button" class="btn btn-primary" style="width: auto; padding: 8px 14px; font-size: 13px;" onclick="navigator.clipboard.writeText(document.getElementById('rb-script-box').value); this.textContent='Copiado!';">
+            Copiar Script
+          </button>
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 0;">
+          Roteador <code><%= rbResult.nasId %></code> cadastrado automaticamente no painel.
+          <% if (rbResult.vpnAppliedOnServer) { %>
+            <strong style="color: #16a34a;">Peer WireGuard aplicado na VPS automaticamente!</strong>
+          <% } else { %>
+            Adicione o peer na VPS com chave pública <code><%= rbResult.clientPublicKey %></code> → <code><%= rbResult.vpnIp %>/32</code>.
+          <% } %>
+        </p>
+        <textarea id="rb-script-box" readonly rows="16" style="width:100%; background:#020617; color:#e2e8f0; border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:14px; font-family:monospace; font-size:12.5px;"><%= rbResult.script %></textarea>
+      </section>
+    <% } %>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Cadastrar Novo Cliente / Empresa</h2>
+        </div>
+        <form method="POST" action="/superadmin/tenants" enctype="multipart/form-data">
+          <div class="benefits-row">
+            <div class="form-group">
+              <label>Nome da Empresa / Provedor *</label>
+              <input name="name" placeholder="Ex: Café Central Wi-Fi" required />
+            </div>
+            <div class="form-group">
+              <label>Slug (URL) *</label>
+              <input name="slug" placeholder="cafe-central" pattern="[a-z0-9-]+" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Modo do Portal *</label>
+            <select name="portal_mode">
+              <option value="leads_ixc">Coletar Leads + Consulta IXC Soft (Provedor)</option>
+              <option value="leads_only">Somente Coletar Leads + Google Review (Comércio/Loja)</option>
+              <option value="google_review_only">Apenas Avaliação no Google (1 Clique, sem formulário)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Link de Avaliação no Google *</label>
+            <input name="google_review_url" type="url" placeholder="https://g.page/r/.../review" required />
+          </div>
+
+          <div class="benefits-row">
+            <div class="form-group">
+              <label>Enviar Logo (PNG/JPG/SVG)</label>
+              <input name="logo_file" type="file" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label>Ou URL da Logo (opcional)</label>
+              <input name="logo_url" placeholder="/imagens/logo-cliente.png" />
+            </div>
+          </div>
+
+          <div class="benefits-row">
+            <div class="form-group">
+              <label>Usuário Admin do Cliente *</label>
+              <input name="admin_user" value="admin" required />
+            </div>
+            <div class="form-group">
+              <label>Senha Admin do Cliente *</label>
+              <input name="admin_password" type="password" required />
+            </div>
+          </div>
+
+          <div class="benefits-row">
+            <div class="form-group">
+              <label>IXC Base URL (se usar IXC)</label>
+              <input name="ixc_base_url" placeholder="https://provedor.com/webservice/v1" />
+            </div>
+            <div class="form-group">
+              <label>IXC Token (se usar IXC)</label>
+              <input name="ixc_api_token" placeholder="id:hash" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Criar Cliente</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Clientes Cadastrados (<%= tenants.length %>)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>Modo</th>
+                <th>Leads</th>
+                <th>Roteadores</th>
+                <th>Status</th>
+                <th>Links</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% tenants.forEach(function(t) { %>
+                <tr>
+                  <td>
+                    <strong><%= t.name %></strong><br />
+                    <code style="font-size: 11px;">/p/<%= t.slug %></code>
+                  </td>
+                  <td>
+                    <% if (t.portal_mode === 'leads_ixc') { %>
+                      <span class="badge badge-client">Leads + IXC</span>
+                    <% } else if (t.portal_mode === 'leads_only') { %>
+                      <span class="badge badge-visitor">Somente Leads</span>
+                    <% } else { %>
+                      <span class="badge badge-blocked">Só Google Review</span>
+                    <% } %>
+                  </td>
+                  <td><%= t.leads_count %></td>
+                  <td><%= t.routers_count %></td>
+                  <td>
+                    <% if (t.active) { %>
+                      <span class="badge badge-client">Ativo</span>
+                    <% } else { %>
+                      <span class="badge badge-blocked">Pausado</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <a href="/p/<%= t.slug %>" target="_blank" class="btn btn-secondary" style="padding: 5px 9px; font-size: 11.5px;">Portal</a>
+                    <a href="/t/<%= t.slug %>/admin" target="_blank" class="btn btn-secondary" style="padding: 5px 9px; font-size: 11.5px;">Admin</a>
+                  </td>
+                  <td style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <form method="POST" action="/superadmin/tenants/<%= t.id %>/rb-script" style="margin:0;">
+                      <button type="submit" class="btn btn-primary" style="width: auto; padding: 5px 9px; font-size: 11.5px;">Script RB</button>
+                    </form>
+                    <form method="POST" action="/superadmin/tenants/<%= t.id %>/toggle" style="margin:0;">
+                      <button type="submit" class="btn btn-secondary" style="padding: 5px 9px; font-size: 11.5px;">
+                        <%= t.active ? 'Pausar' : 'Ativar' %>
+                      </button>
+                    </form>
+                    <% if (t.id !== 1) { %>
+                      <form method="POST" action="/superadmin/tenants/<%= t.id %>/delete" style="margin:0;" onsubmit="return confirm('Excluir este cliente e todos os seus leads?');">
+                        <button type="submit" class="btn btn-danger" style="padding: 5px 9px; font-size: 11.5px;">Excluir</button>
+                      </form>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      var body = document.body;
+      var saved = localStorage.getItem('hotspot-admin-theme');
+      if (saved === 'dark') {
+        body.setAttribute('data-theme', 'dark');
+        if (btn) btn.textContent = '🌙';
+      }
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isDark = body.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            body.removeAttribute('data-theme');
+            localStorage.setItem('hotspot-admin-theme', 'light');
+            btn.textContent = '☀️';
+          } else {
+            body.setAttribute('data-theme', 'dark');
+            localStorage.setItem('hotspot-admin-theme', 'dark');
+            btn.textContent = '🌙';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

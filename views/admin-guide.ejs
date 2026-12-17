@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia de Configuração - <%= tenant.name %></title>
+  <link rel="icon" type="image/png" href="<%= tenant.logo_url %>" />
+  <link rel="stylesheet" href="/public/styles.css" />
+  <style>
+    .guide-code {
+      background: #020617;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      margin: 10px 0 14px;
+      white-space: pre;
+    }
+    .guide-step {
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .guide-step strong {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body class="admin-body">
+  <div class="admin-orb-1"></div>
+  <div class="admin-orb-2"></div>
+
+  <div class="admin-header-wrap">
+    <nav class="admin-nav">
+      <div class="admin-brand">
+        <img
+          src="<%= tenant.logo_url %>"
+          alt="<%= tenant.name %>"
+          class="admin-logo"
+          onerror="this.style.display='none'; var fb=this.nextElementSibling; if(fb) fb.style.display='flex';"
+        />
+        <div class="admin-brand-dot" style="display: none;">W</div>
+        <h1><%= tenant.name %></h1>
+      </div>
+      <div class="admin-nav-actions">
+        <a href="<%= basePath %>" class="btn btn-secondary">Leads</a>
+        <a href="<%= basePath %>/settings" class="btn btn-secondary">Configurações</a>
+        <a href="<%= basePath %>/guide" class="btn btn-primary" style="width: auto; padding: 9px 16px; font-size: 13px;">Guia</a>
+        <a href="<%= portalPath %>" target="_blank" class="btn btn-secondary">Ver Portal</a>
+        <a href="/superadmin" class="btn btn-secondary">Revenda</a>
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Alternar tema">☀️</button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="admin-container">
+    <section class="panel">
+      <div class="panel-header">
+        <h2>1. MikroTik — RouterOS v7+ (REST API — Recomendado)</h2>
+        <span class="badge badge-client">Porta 443 (HTTPS)</span>
+      </div>
+      <div class="guide-step">
+        <strong>Passo 1 — Walled Garden:</strong> libere o domínio/IP deste portal para o cliente abrir a tela antes do login:
+        <div class="guide-code">/ip hotspot walled-garden
+add dst-host=<%= publicUrl.replace(/^https?:\/\//, '').split('/')[0] %> action=allow</div>
+      </div>
+      <div class="guide-step">
+        <strong>Passo 2 — Perfis de Hotspot:</strong> crie os perfis de 2h (cliente) e 1h (visitante/bloqueado):
+        <div class="guide-code">/ip hotspot user profile
+add name=hotspot-2h session-timeout=2h keepalive-timeout=2m
+add name=hotspot-1h session-timeout=1h keepalive-timeout=2m</div>
+      </div>
+      <div class="guide-step">
+        <strong>Passo 3 — Habilitar REST API e criar usuário:</strong>
+        <div class="guide-code">/ip service enable www-ssl
+/user group add name=hotspot-api-group policy=api,read,write,rest-api
+/user add name=hotspot-api group=hotspot-api-group password="SUA_SENHA_FORTE"</div>
+      </div>
+      <div class="guide-step">
+        <strong>Passo 4 — Redirecionamento (`login.html`):</strong> edite o arquivo <code>mikrotik/login.html</code> apontando para <code><%= publicUrl %>/portal</code> e envie para a pasta <code>hotspot/</code> do MikroTik. Depois cadastre o roteador em <a href="/admin/settings">Configurações</a> com tipo <strong>RouterOS v7 REST</strong>.
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>2. MikroTik — RouterOS v6 / v7 (API TCP 8728)</h2>
+          <span class="badge badge-visitor">Porta 8728</span>
+        </div>
+        <div class="guide-step">
+          Ideal para RouterOS v6 (que não possui REST API). Execute os mesmos Passos 1, 2 e 4 acima, e no Passo 3 habilite a API clássica restringindo pelo IP do seu servidor Node.js:
+          <div class="guide-code">/ip service set api disabled=no port=8728 address=IP_DO_SERVIDOR_NODE
+/user group add name=hotspot-api-group policy=api,read,write
+/user add name=hotspot-api group=hotspot-api-group password="SUA_SENHA_FORTE"</div>
+          No painel <a href="/admin/settings">Configurações</a>, escolha <strong>RouterOS API (8728)</strong> e informe a porta <code>8728</code>.
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>3. Outros Roteadores &amp; Modo Mock</h2>
+          <span class="badge badge-blocked">UniFi / Omada / Testes</span>
+        </div>
+        <div class="guide-step">
+          <strong>Ubiquiti UniFi / TP-Link Omada / OpenWrt:</strong>
+          <ul style="margin: 8px 0 12px 18px; padding: 0;">
+            <li>Se os APs estiverem em <em>bridge</em> atrás de um MikroTik fazendo o Hotspot, nenhuma configuração extra é necessária nos APs — tudo funciona pelo MikroTik.</li>
+            <li>Para usar controladora UniFi/Omada diretamente como Hotspot sem MikroTik, será necessário integrar via <strong>FreeRADIUS</strong> ou API da controladora.</li>
+          </ul>
+          <strong>Modo Mock (Simulação):</strong>
+          <p style="margin: 6px 0 0;">
+            Use <strong>Mock (Simulação)</strong> no cadastro do roteador (ou <code>MIKROTIK_MOCK_MODE=true</code> no <code>.env</code>) para testar todo o fluxo de leads, IXC e Google Review sem depender de um roteador físico conectado.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      var body = document.body;
+      var saved = localStorage.getItem('hotspot-admin-theme');
+      if (saved === 'dark') {
+        body.setAttribute('data-theme', 'dark');
+        if (btn) btn.textContent = '🌙';
+      }
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isDark = body.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            body.removeAttribute('data-theme');
+            localStorage.setItem('hotspot-admin-theme', 'light');
+            btn.textContent = '☀️';
+          } else {
+            body.setAttribute('data-theme', 'dark');
+            localStorage.setItem('hotspot-admin-theme', 'dark');
+            btn.textContent = '🌙';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leads - <%= tenant.name %></title>
+  <link rel="icon" type="image/png" href="<%= tenant.logo_url %>" />
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body class="admin-body">
+  <div class="admin-orb-1"></div>
+  <div class="admin-orb-2"></div>
+
+  <div class="admin-header-wrap">
+    <nav class="admin-nav">
+      <div class="admin-brand">
+        <img
+          src="<%= tenant.logo_url %>"
+          alt="<%= tenant.name %>"
+          class="admin-logo"
+          onerror="this.style.display='none'; var fb=this.nextElementSibling; if(fb) fb.style.display='flex';"
+        />
+        <div class="admin-brand-dot" style="display: none;">W</div>
+        <h1><%= tenant.name %></h1>
+      </div>
+      <div class="admin-nav-actions">
+        <a href="<%= basePath %>" class="btn btn-primary" style="width: auto; padding: 9px 16px; font-size: 13px;">Leads</a>
+        <a href="<%= basePath %>/settings" class="btn btn-secondary">Configurações</a>
+        <a href="<%= basePath %>/guide" class="btn btn-secondary">Guia</a>
+        <a href="<%= portalPath %>" target="_blank" class="btn btn-secondary">Ver Portal</a>
+        <a href="<%= basePath %>/leads/export?type=<%= encodeURIComponent(filterType) %>&month=<%= encodeURIComponent(selectedMonth) %>&search=<%= encodeURIComponent(search) %>" class="btn btn-secondary">Exportar CSV</a>
+        <a href="/superadmin" class="btn btn-secondary">Revenda</a>
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Alternar tema">☀️</button>
+      </div>
+    </nav>
+  </div>
+
+  <main class="admin-container">
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span>Total de Leads</span>
+        <strong><%= stats.totalLeads %></strong>
+      </div>
+      <div class="kpi-card">
+        <span>Clientes do Provedor (2h)</span>
+        <strong style="color: #16a34a;"><%= stats.totalClients %></strong>
+      </div>
+      <div class="kpi-card">
+        <span>Clientes Bloqueados (1h)</span>
+        <strong style="color: #dc2626;"><%= stats.totalBlocked %></strong>
+      </div>
+      <div class="kpi-card">
+        <span>Visitantes / Oportunidades (1h)</span>
+        <strong style="color: #d97706;"><%= stats.totalVisitors %></strong>
+      </div>
+      <div class="kpi-card">
+        <span>Conexões Hoje</span>
+        <strong style="color: #0265ff;"><%= stats.sessionsToday %></strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Leads Capturados</h2>
+        <div class="filter-bar">
+          <form method="GET" action="<%= basePath %>" class="filter-bar">
+            <select name="type">
+              <option value="all" <%= filterType === 'all' ? 'selected' : '' %>>Todos</option>
+              <option value="client" <%= filterType === 'client' ? 'selected' : '' %>>Somente Clientes (2h)</option>
+              <option value="blocked" <%= filterType === 'blocked' ? 'selected' : '' %>>Somente Bloqueados (1h)</option>
+              <option value="visitor" <%= filterType === 'visitor' ? 'selected' : '' %>>Somente Visitantes (1h)</option>
+            </select>
+            <select name="month">
+              <option value="">Todos os meses</option>
+              <% months.forEach(function(m) { var parts = m.split('-'); %>
+                <option value="<%= m %>" <%= selectedMonth === m ? 'selected' : '' %>><%= parts[1] %>/<%= parts[0] %></option>
+              <% }); %>
+            </select>
+            <input type="text" name="search" placeholder="Buscar nome, CPF ou telefone" value="<%= search %>" />
+            <button type="submit" class="btn btn-secondary">Filtrar</button>
+          </form>
+          <% if (leads.length > 0) { %>
+            <form method="POST" action="<%= basePath %>/leads/clear" style="margin:0;" onsubmit="return confirm('Tem certeza que deseja excluir todos os leads deste filtro?');">
+              <input type="hidden" name="type" value="<%= filterType %>" />
+              <input type="hidden" name="month" value="<%= selectedMonth %>" />
+              <button type="submit" class="btn btn-danger" style="padding: 8px 12px;">Limpar</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>CPF</th>
+              <th>WhatsApp</th>
+              <th>E-mail</th>
+              <th>Perfil</th>
+              <th>ID IXC</th>
+              <th>Último Acesso</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (leads.length === 0) { %>
+              <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Nenhum lead encontrado.</td></tr>
+            <% } %>
+            <% leads.forEach(function(lead) { %>
+              <tr>
+                <td><strong><%= lead.name %></strong></td>
+                <td><%= lead.cpfFormatted %></td>
+                <td><%= lead.phone %></td>
+                <td><%= lead.email || '-' %></td>
+                <td>
+                  <% if (lead.is_blocked_client) { %>
+                    <span class="badge badge-blocked">Cliente Bloqueado (1h)</span>
+                  <% } else if (lead.is_provider_client) { %>
+                    <span class="badge badge-client">Cliente IXC (2h)</span>
+                  <% } else { %>
+                    <span class="badge badge-visitor">Visitante (1h)</span>
+                  <% } %>
+                </td>
+                <td><%= lead.ixc_client_id || '-' %></td>
+                <td><%= lead.updated_at %></td>
+                <td>
+                  <form method="POST" action="<%= basePath %>/leads/<%= lead.id %>/delete" style="margin:0;" onsubmit="return confirm('Excluir este lead?');">
+                    <button type="submit" class="btn btn-danger">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      var body = document.body;
+      var saved = localStorage.getItem('hotspot-admin-theme');
+      if (saved === 'dark') {
+        body.setAttribute('data-theme', 'dark');
+        if (btn) btn.textContent = '🌙';
+      }
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isDark = body.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            body.removeAttribute('data-theme');
+            localStorage.setItem('hotspot-admin-theme', 'light');
+            btn.textContent = '☀️';
+          } else {
+            body.setAttribute('data-theme', 'dark');
+            localStorage.setItem('hotspot-admin-theme', 'dark');
+            btn.textContent = '🌙';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

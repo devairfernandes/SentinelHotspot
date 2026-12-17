@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= appName %> - Acesso Wi-Fi</title>
+  <link rel="icon" type="image/png" href="<%= logoUrl %>" />
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body class="portal-body">
+  <div class="aurora-mesh"></div>
+
+  <main class="portal-card">
+    <header class="portal-header">
+      <img
+        src="<%= logoUrl %>"
+        alt="<%= appName %>"
+        class="portal-logo"
+        onerror="this.style.display='none'; var fb=this.nextElementSibling; if(fb) fb.style.display='flex';"
+      />
+      <div class="wifi-squircle" aria-hidden="true" style="display: none;">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+          <path d="M12 20h.01" />
+        </svg>
+      </div>
+      <h1><%= bannerTitle %></h1>
+      <p><%= bannerSubtitle %></p>
+    </header>
+
+    <section class="portal-content">
+      <% if (errorMessage) { %>
+        <div class="alert alert-error"><%= errorMessage %></div>
+      <% } %>
+
+      <form method="POST" action="<%= connectAction %>" autocomplete="on">
+        <input type="hidden" name="mac" value="<%= mac %>" />
+        <input type="hidden" name="ip" value="<%= ip %>" />
+        <input type="hidden" name="nas_id" value="<%= nasId %>" />
+        <input type="hidden" name="link_login_only" value="<%= linkLoginOnly %>" />
+
+        <% if (portalMode !== 'google_review_only') { %>
+          <div class="form-group">
+            <label for="name">Nome completo *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              placeholder="Seu nome"
+              value="<%= form.name || '' %>"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cpf">CPF *</label>
+            <input
+              id="cpf"
+              name="cpf"
+              type="text"
+              inputmode="numeric"
+              maxlength="14"
+              required
+              placeholder="000.000.000-00"
+              value="<%= form.cpf || '' %>"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="phone">WhatsApp / Celular *</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              maxlength="15"
+              required
+              placeholder="(00) 00000-0000"
+              value="<%= form.phone || '' %>"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email">E-mail (opcional)</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="voce@exemplo.com"
+              value="<%= form.email || '' %>"
+            />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" name="lgpd_consent" value="1" required <%= form.lgpd_consent ? 'checked' : '' %> />
+            <span>
+              Concordo com os termos de uso do Wi-Fi e autorizo o contato para novidades e promoções conforme a LGPD.
+            </span>
+          </label>
+
+          <button type="submit" class="btn btn-primary">Liberar Acesso Grátis</button>
+        <% } else { %>
+          <div id="ios-safari-box" style="display: none; text-align: center;">
+            <p style="font-size: 13.5px; color: #94a3b8; margin: 4px 0 16px;">
+              Toque abaixo para abrir no Safari com sua conta Google e liberar o Wi-Fi:
+            </p>
+            <a id="ios-safari-btn" href="<%= safariGoUrl %>" class="btn btn-primary">
+              Conectar e Avaliar no Google
+            </a>
+          </div>
+
+          <div id="default-review-box">
+            <p style="font-size: 13.5px; color: #94a3b8; text-align: center; margin: 4px 0 16px;">
+              Avalie nossa empresa no Google e libere seu Wi-Fi grátis:
+            </p>
+            <a
+              id="btn-step-review"
+              href="<%= googleReviewUrl %>"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-primary"
+              style="margin-bottom: 10px;"
+            >
+              1. Avaliar no Google
+            </a>
+            <button
+              id="btn-step-connect"
+              type="submit"
+              class="btn btn-secondary"
+              style="width: 100%; color: #f8fafc;"
+            >
+              2. Liberar Wi-Fi Grátis
+            </button>
+          </div>
+        <% } %>
+      </form>
+
+      <% if (portalMode !== 'google_review_only') { %>
+        <div class="portal-footer">
+          Após conectar, você será redirecionado para nos avaliar no Google.
+        </div>
+      <% } %>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var cpfInput = document.getElementById('cpf');
+      var phoneInput = document.getElementById('phone');
+
+      if (cpfInput) {
+        cpfInput.addEventListener('input', function (e) {
+          var v = e.target.value.replace(/\D/g, '').slice(0, 11);
+          v = v.replace(/(\d{3})(\d)/, '$1.$2');
+          v = v.replace(/(\d{3})(\d)/, '$1.$2');
+          v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+          e.target.value = v;
+        });
+      }
+
+      if (phoneInput) {
+        phoneInput.addEventListener('input', function (e) {
+          var v = e.target.value.replace(/\D/g, '').slice(0, 11);
+          if (v.length <= 10) {
+            v = v.replace(/(\d{2})(\d)/, '($1) $2');
+            v = v.replace(/(\d{4})(\d)/, '$1-$2');
+          } else {
+            v = v.replace(/(\d{2})(\d)/, '($1) $2');
+            v = v.replace(/(\d{5})(\d)/, '$1-$2');
+          }
+          e.target.value = v;
+        });
+      }
+
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+      var isAndroidWebView = /; wv\)/i.test(ua);
+
+      var iosBox = document.getElementById('ios-safari-box');
+      var defBox = document.getElementById('default-review-box');
+      var wvTip = document.getElementById('webview-tip');
+
+      if (isIOS && iosBox && defBox && /^x-safari-https:/i.test(document.getElementById('ios-safari-btn').getAttribute('href') || '')) {
+        iosBox.style.display = 'block';
+        defBox.style.display = 'none';
+      } else if (isAndroidWebView && wvTip) {
+        wvTip.style.display = 'block';
+      }
+
+      var reviewBtn = document.getElementById('btn-step-review');
+      var connectBtn = document.getElementById('btn-step-connect');
+      var portalForm = connectBtn ? connectBtn.closest('form') : null;
+      var autoStarted = false;
+      if (reviewBtn && connectBtn && portalForm) {
+        reviewBtn.addEventListener('click', function () {
+          connectBtn.className = 'btn btn-primary';
+          connectBtn.style.color = '#ffffff';
+          if (autoStarted) return;
+          autoStarted = true;
+          var secs = 15;
+          connectBtn.textContent = '2. Liberar Wi-Fi Grátis (auto em ' + secs + 's)';
+          var t = setInterval(function () {
+            secs -= 1;
+            if (secs <= 0) {
+              clearInterval(t);
+              connectBtn.textContent = 'Liberando Wi-Fi...';
+              portalForm.submit();
+            } else {
+              connectBtn.textContent = '2. Liberar Wi-Fi Grátis (auto em ' + secs + 's)';
+            }
+          }, 1000);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

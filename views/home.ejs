@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sentinel Wi-Fi — Hotspot Marketing, IXC Soft & Avaliações no Google</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.55a11 11 0 0 1 14.08 0'/%3E%3Cpath d='M8.53 16.11a6 6 0 0 1 6.95 0'/%3E%3Cpath d='M12 20h.01'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-base: #030712;
+      --bg-surface: rgba(15, 23, 42, 0.62);
+      --bg-surface-strong: rgba(15, 23, 42, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-highlight: rgba(56, 189, 248, 0.32);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle architectural grid + controlled top glow */
+    .bg-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.22), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 85% 20%, rgba(37, 99, 235, 0.14), transparent 65%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky single-line navigation (max 68px) */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 68px;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons — strict WCAG AA contrast & no line-wrap */
+    .btn-cta,
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-cta {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.45);
+    }
+
+    .btn-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px -6px rgba(14, 165, 233, 0.6);
+    }
+
+    .btn-cta:active,
+    .btn-outline:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      background: rgba(30, 41, 59, 0.55);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .btn-outline:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .btn-sm {
+      padding: 8px 15px;
+      font-size: 13px;
+    }
+
+    /* Split-Screen Hero */
+    .hero {
+      padding: 56px 0 48px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(32px, 4.4vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero-lead {
+      margin: 0 0 28px;
+      max-width: 54ch;
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Interactive / Realistic Product Visual on Right */
+    .hero-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px 0;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 336px;
+      background: linear-gradient(180deg, #0f172a 0%, #090f1f 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 30px;
+      padding: 18px;
+      box-shadow:
+        0 30px 70px -15px rgba(0, 0, 0, 0.8),
+        0 0 0 6px rgba(15, 23, 42, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      position: relative;
+      z-index: 2;
+    }
+
+    .phone-notch {
+      width: 84px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      margin: 0 auto 18px;
+    }
+
+    .mock-card {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+
+    .mock-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mock-wifi-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mock-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .mock-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mock-field {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .mock-field span.tag-ok {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .mock-review-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(14, 165, 233, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      text-align: center;
+    }
+
+    .mock-stars {
+      display: inline-flex;
+      gap: 3px;
+      color: var(--amber);
+      margin-bottom: 5px;
+    }
+
+    .mock-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .floating-pill {
+      position: absolute;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+      font-size: 12px;
+    }
+
+    .floating-top {
+      top: 6px;
+      right: -6px;
+    }
+
+    .floating-bottom {
+      bottom: 8px;
+      left: -10px;
+    }
+
+    .pill-label {
+      color: var(--text-muted);
+      font-size: 11px;
+      display: block;
+    }
+
+    .pill-val {
+      color: var(--text-primary);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Metrics Strip below Hero */
+    .metrics-strip {
+      margin: 12px 0 64px;
+      padding: 22px 0;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .metric-item strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .metric-item span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Section Header */
+    .section-head {
+      margin-bottom: 32px;
+      max-width: 620px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15.5px;
+    }
+
+    /* Asymmetric Bento Grid (4 cells: 7/5 + 5/7) */
+    .bento-section {
+      padding-bottom: 72px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .bento-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: border-color 0.2s ease;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-highlight);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+
+    .bento-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .bento-card h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .bento-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    .rule-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rule-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .code-snippet {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #7dd3fc;
+      overflow-x: auto;
+    }
+
+    /* 3 Operating Modes (Architectural divided table, not duplicate cards) */
+    .modes-section {
+      padding-bottom: 76px;
+    }
+
+    .modes-table {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      background: rgba(15, 23, 42, 0.42);
+      overflow: hidden;
+    }
+
+    .mode-col {
+      padding: 28px 26px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .mode-col:last-child {
+      border-right: none;
+    }
+
+    .mode-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .mode-col h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .mode-col p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 28px 0 40px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 36px 0 32px;
+        gap: 36px;
+      }
+      .floating-top { right: 4px; }
+      .floating-bottom { left: 4px; }
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .span-7, .span-5 {
+        grid-column: span 12;
+      }
+      .modes-table {
+        grid-template-columns: 1fr;
+      }
+      .mode-col {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .mode-col:last-child {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+      .container {
+        padding: 0 18px;
+      }
+      .floating-pill {
+        position: static;
+        width: 100%;
+        max-width: 336px;
+        margin-top: 10px;
+      }
+      .hero-stage {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-backdrop" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <path d="M12 20h.01" />
+          </svg>
+        </span>
+        <span>Sentinel Wi-Fi</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Seções principais">
+        <a href="#recursos">Recursos</a>
+        <a href="#modos">Modos de Operação</a>
+        <a href="/superadmin">Gestão Multi-Tenant</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="/admin" class="btn-outline btn-sm">Entrar no Painel</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Captive Portal &amp; Hotspot Marketing
+        </div>
+        <h1>Transforme o Wi-Fi em <em>leads qualificados</em> e avaliações no Google.</h1>
+        <p class="hero-lead">
+          Autenticação inteligente para MikroTik via WireGuard, integrada em tempo real ao IXC Soft.
+          Reconheça assinantes, capture contatos dentro da LGPD e aumente sua nota no Google Meu Negócio.
+        </p>
+        <div class="hero-ctas">
+          <a href="/admin" class="btn-cta">Acessar Painel</a>
+          <a href="#recursos" class="btn-outline">Conhecer Arquitetura</a>
+        </div>
+      </div>
+
+      <div class="hero-stage" aria-label="Prévia visual do portal cativo">
+        <div class="floating-pill floating-top">
+          <span class="pill-label">Consulta ERP IXC Soft</span>
+          <span class="pill-val">
+            <span class="eyebrow-dot"></span>
+            Assinante Ativo • 4h • 20 Mbps
+          </span>
+        </div>
+
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="mock-card">
+            <div class="mock-header">
+              <div class="mock-wifi-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+                  <path d="M12 20h.01" />
+                </svg>
+              </div>
+              <div>
+                <div class="mock-title">Wi-Fi Corporativo</div>
+                <div class="mock-sub">Acesso auditado • LGPD</div>
+              </div>
+            </div>
+
+            <div class="mock-field">
+              <span>CPF •••.654.321-••</span>
+              <span class="tag-ok">Validado</span>
+            </div>
+            <div class="mock-field">
+              <span>WhatsApp (69) 9••••-••••</span>
+              <span class="tag-ok">LGPD OK</span>
+            </div>
+
+            <div class="mock-review-box">
+              <div class="mock-stars" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <div style="font-size: 12px; color: #cbd5e1;">Abertura automática no Chrome &amp; Safari</div>
+              <div class="mock-btn">Avaliar no Google e Liberar Wi-Fi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-pill floating-bottom">
+          <span class="pill-label">Túnel MikroTik Split-VPN</span>
+          <span class="pill-val">WireGuard • RouterOS v6 &amp; v7</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-strip" aria-label="Especificações técnicas">
+      <div class="metric-item">
+        <strong>RouterOS v6 / v7</strong>
+        <span>API nativa via túnel WireGuard</span>
+      </div>
+      <div class="metric-item">
+        <strong>RFC 8908 (Option 114)</strong>
+        <span>Chrome Custom Tabs &amp; Safari nativo</span>
+      </div>
+      <div class="metric-item">
+        <strong>IXC Soft Real-Time</strong>
+        <span>Regras por status de contrato</span>
+      </div>
+      <div class="metric-item">
+        <strong>Multi-Tenant SaaS</strong>
+        <span>Marca, domínio/slug e leads isolados</span>
+      </div>
+    </section>
+
+    <section id="recursos" class="bento-section">
+      <div class="section-head">
+        <h2>Engenharia feita para redes reais</h2>
+        <p>Sem WebViews travados, sem redirecionamentos quebrados e sem expor a porta de gerência da RB na internet pública.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="bento-card span-7">
+          <div>
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <polyline points="16 11 18 13 22 9" />
+              </svg>
+            </div>
+            <h3>Regras Dinâmicas com IXC Soft</h3>
+            <p>
+              Ao digitar o CPF, a plataforma consulta o ERP IXC Soft em milissegundos e aplica automaticamente o perfil de banda e tempo de sessão no Hotspot do MikroTik.
+            </p>
+          </div>
+          <div class="rule-pills">
+            <span class="rule-pill">Cliente Ativo → Banda Total / VIP</span>
+            <span class="rule-pill">Contrato Bloqueado → Aviso + Atalho Pix</span>
+            <span class="rule-pill">Visitante → Lead Comercial + WhatsApp</span>
+          </div>
+        </article>
+
+        <article class="bento-card span-5">
+          <div>
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+            <h3>Avaliação Real no Google</h3>
+            <p>
+              Janelas cativas tradicionais não possuem login Google e fecham sozinhas ao liberar a internet. O Sentinel abre o navegador padrão do celular e libera a sessão em segundo plano via API.
+            </p>
+          </div>
+        </article>
+
+        <article class="bento-card span-5">
+          <div>
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <h3>Script MikroTik em 1 Clique</h3>
+            <p>
+              Gera chaves WireGuard X25519, cadastra o peer automaticamente na VPS e entrega o script pronto com Walled Garden, DHCP Option 114 e <code>login.html</code>.
+            </p>
+          </div>
+          <div class="code-snippet">/interface wireguard add name=wg-hotspot</div>
+        </article>
+
+        <article class="bento-card span-7">
+          <div>
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
+            </div>
+            <h3>Multi-Tenant White-Label Completo</h3>
+            <p>
+              Hospede quantos clientes quiser na mesma estrutura. Cada empresa recebe URL dedicada (ex.: <code>/sua-marca</code>), upload de logotipo, cores, filtro mensal de acessos e exportação de leads em CSV.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="modos" class="modes-section">
+      <div class="section-head">
+        <h2>Três modos de operação por cliente</h2>
+        <p>Alterne o comportamento do portal a qualquer momento pelo painel administrativo de cada empresa.</p>
+      </div>
+
+      <div class="modes-table">
+        <div class="mode-col">
+          <span class="mode-tag">Modo 01 • Provedores ISP</span>
+          <h3>Leads + IXC Soft + Google</h3>
+          <p>Valida CPF no IXC Soft, diferencia velocidade/tempo entre clientes e visitantes, registra consentimento LGPD e convida para avaliar no Google.</p>
+        </div>
+        <div class="mode-col">
+          <span class="mode-tag">Modo 02 • Eventos &amp; Clínicas</span>
+          <h3>Cadastro de Leads + Google</h3>
+          <p>Coleta nome, CPF, WhatsApp e e-mail para ações de marketing e CRM sem depender de ERP externo, direcionando para avaliação ao conectar.</p>
+        </div>
+        <div class="mode-col">
+          <span class="mode-tag">Modo 03 • Cafés &amp; Varejo</span>
+          <h3>Avaliação Rápida em 1 Toque</h3>
+          <p>Sem formulário: o visitante toca para avaliar a empresa no Google e recebe o Wi-Fi liberado automaticamente em segundos.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Sentinel Wi-Fi &copy; <%= new Date().getFullYear() %> — Plataforma Hotspot Marketing</div>
+      <div class="footer-links">
+        <a href="/admin">Painel do Cliente</a>
+        <a href="/superadmin">SuperAdmin</a>
+        <a href="/health">Status</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

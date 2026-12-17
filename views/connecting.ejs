@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= appName %> - Conectando...</title>
+  <link rel="icon" type="image/png" href="<%= logoUrl %>" />
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body class="portal-body">
+  <div class="aurora-mesh"></div>
+
+  <%
+    var waitSeconds = reviewOnly ? 2 : 25;
+  %>
+
+  <main class="portal-card">
+    <header class="portal-header">
+      <img
+        src="<%= logoUrl %>"
+        alt="<%= appName %>"
+        class="portal-logo"
+        onerror="this.style.display='none'; var fb=this.nextElementSibling; if(fb) fb.style.display='flex';"
+      />
+      <div class="wifi-squircle" aria-hidden="true" style="display: none;">
+        <svg viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <h1>Acesso Liberado!</h1>
+      <p>Olá, <%= leadName %>. Boa navegação!</p>
+    </header>
+
+    <section class="portal-content" style="text-align: center;">
+      <div class="alert alert-success">
+        <% if (reviewOnly) { %>
+          <strong>Wi-Fi liberado!</strong><br />
+          Obrigado por avaliar nossa empresa no Google!
+        <% } else if (reconnected) { %>
+          <strong>Sessão ativa reconectada!</strong><br />
+          Você ainda possui <strong><%= hoursLabel %></strong> disponíveis.
+        <% } else if (isBlocked) { %>
+          <strong>Acesso temporário liberado!</strong><br />
+          Notamos uma pendência no seu cadastro. Você ganhou <strong><%= hoursLabel %></strong> para regularizar sua conexão.
+        <% } else if (isClient) { %>
+          <strong>Cliente do Provedor confirmado!</strong><br />
+          Você ganhou <strong><%= hoursLabel %></strong> de internet grátis.
+        <% } else { %>
+          <strong>Cadastro confirmado!</strong><br />
+          Você ganhou <strong><%= hoursLabel %></strong> de internet grátis.
+        <% } %>
+      </div>
+
+      <p style="font-size: 13.5px; color: #94a3b8; margin-bottom: 6px;">
+        Finalizando conexão em <strong id="countdown-sec" style="color: #38bdf8;"><%= waitSeconds %>s</strong>...
+      </p>
+
+      <div class="progress-track">
+        <div class="progress-fill" style="--redirect-duration: <%= waitSeconds %>s;"></div>
+      </div>
+
+      <% if (!reviewOnly) { %>
+        <a
+          id="btn-review-connect"
+          href="<%= googleReviewUrl %>"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-primary"
+          style="margin-bottom: 10px;"
+        >
+          Avaliar no Google e Liberar Wi-Fi
+        </a>
+      <% } %>
+
+      <% if (linkLoginOnly) { %>
+        <form id="mikrotik-login-form" method="GET" action="<%= linkLoginOnly %>">
+          <input type="hidden" name="username" value="<%= username %>" />
+          <input type="hidden" name="password" value="<%= password %>" />
+          <input type="hidden" id="mikrotik-dst" name="dst" value="<%= googleReviewUrl %>" />
+          <input type="hidden" name="popup" value="false" />
+          <button type="submit" class="<%= reviewOnly ? 'btn btn-primary' : 'btn btn-secondary' %>" style="width: 100%; color: #f8fafc;">
+            <%= reviewOnly ? 'Continuar e Avaliar no Google' : 'Apenas Liberar Wi-Fi' %>
+          </button>
+        </form>
+      <% } else { %>
+        <p style="font-size: 12px; color: #64748b; margin-bottom: 14px;">
+          (Modo demonstração sem <code>link-login-only</code> — usuário <code><%= username %></code> em modo <code><%= mikrotikMode %></code>)
+        </p>
+        <% if (reviewOnly) { %>
+          <a id="direct-google-btn" href="<%= googleReviewUrl %>" class="btn btn-primary">Ir para Avaliação no Google</a>
+        <% } %>
+      <% } %>
+
+      <% if (isBlocked && whatsappFinanceUrl) { %>
+        <button
+          type="button"
+          class="btn btn-secondary js-alt-dest"
+          data-dest="<%= whatsappFinanceUrl %>"
+          style="width: 100%; margin-top: 10px; color: #f8fafc;"
+        >
+          2ª Via / Pix no Financeiro
+        </button>
+      <% } else if (!isClient && !reviewOnly && whatsappSalesUrl) { %>
+        <button
+          type="button"
+          class="btn btn-secondary js-alt-dest"
+          data-dest="<%= whatsappSalesUrl %>"
+          style="width: 100%; margin-top: 10px; color: #f8fafc;"
+        >
+          Conhecer Planos no WhatsApp
+        </button>
+      <% } %>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var remaining = <%= waitSeconds %>;
+      var secEl = document.getElementById('countdown-sec');
+      var loginUrl = <%- JSON.stringify(linkLoginOnly || '') %>;
+      var user = <%- JSON.stringify(username) %>;
+      var pass = <%- JSON.stringify(password) %>;
+      var googleUrl = <%- JSON.stringify(googleReviewUrl) %>;
+      var safariConnectUrl = <%- JSON.stringify(safariConnectUrl || '') %>;
+      var reviewOnly = <%- JSON.stringify(Boolean(reviewOnly)) %>;
+      var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      var redirected = false;
+
+      var reviewBtn = document.getElementById('btn-review-connect');
+      if (reviewBtn && !reviewOnly) {
+        if (isIOS && /^x-safari-https:/i.test(safariConnectUrl)) {
+          reviewBtn.setAttribute('href', safariConnectUrl);
+          reviewBtn.removeAttribute('target');
+        } else {
+          reviewBtn.addEventListener('click', function () {
+            remaining = 25;
+            if (secEl) secEl.textContent = remaining + 's';
+          });
+        }
+      }
+
+      function goTo(url) {
+        if (redirected) return;
+        redirected = true;
+        if (loginUrl) {
+          var sep = loginUrl.indexOf('?') === -1 ? '?' : '&';
+          window.location.href =
+            loginUrl +
+            sep +
+            'username=' + encodeURIComponent(user) +
+            '&password=' + encodeURIComponent(pass) +
+            '&dst=' + encodeURIComponent(url);
+        } else {
+          window.location.href = url;
+        }
+      }
+
+      var altButtons = document.querySelectorAll('.js-alt-dest');
+      for (var i = 0; i < altButtons.length; i++) {
+        altButtons[i].addEventListener('click', function () {
+          var dest = this.getAttribute('data-dest');
+          if (dest) goTo(dest);
+        });
+      }
+
+      var timer = setInterval(function () {
+        remaining -= 1;
+        if (secEl && remaining >= 0) {
+          secEl.textContent = remaining + 's';
+        }
+        if (remaining <= 0) {
+          clearInterval(timer);
+          goTo(googleUrl);
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

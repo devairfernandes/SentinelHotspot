@@ -1,0 +1,17 @@
+services:
+  hotspot:
+    build: .
+    container_name: sentinel-hotspot
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+      - ./Imagens:/app/Imagens
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
